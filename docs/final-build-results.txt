@@ -1,0 +1,4 @@
+410144bb15b263fedc021ceae5fe4cc6683a8a0efc323e22c1d01ce288977b10  /tmp/hoymiles-dtu-final-amd64
+/tmp/hoymiles-dtu-final-amd64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=ZEE9rYSaQeQlQrSxAI9j/_jok6kSqZcqpIPtxerJj/YYtqV0EkcyrdaoeDkFbE/0f3o4ucgWg7VIij_zqPJ, with debug_info, not stripped
+c67e25c45afc324e189af1abbf17fae10c460035df5e0f16906c09ef4b9099de  /tmp/hoymiles-dtu-final-arm64
+/tmp/hoymiles-dtu-final-arm64: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, Go BuildID=UY9Wi9MipX7sv40PB-Gi/-aKYNkgttJF3YJL2stO9/AhCvMzVSOitHi_3wXCFX/l8men9VMrWSr5kf4_xnb, with debug_info, not stripped

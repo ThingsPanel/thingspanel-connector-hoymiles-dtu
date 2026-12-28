@@ -1,0 +1,14 @@
+go version go1.23.12 linux/amd64
+all modules verified
+=== RUN   TestOpen
+--- PASS: TestOpen (0.01s)
+=== RUN   TestAhoy
+--- PASS: TestAhoy (0.02s)
+=== RUN   TestStale
+--- PASS: TestStale (0.01s)
+=== RUN   TestRedirect
+--- PASS: TestRedirect (0.01s)
+PASS
+ok  	github.com/ThingsPanel/thingspanel-connector-hoymiles-dtu	(cached)
+410144bb15b263fedc021ceae5fe4cc6683a8a0efc323e22c1d01ce288977b10  /tmp/hoymiles-dtu-amd64
+c67e25c45afc324e189af1abbf17fae10c460035df5e0f16906c09ef4b9099de  /tmp/hoymiles-dtu-arm64
