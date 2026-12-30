@@ -112,11 +112,11 @@ func (c *serviceClient) devices(ctx context.Context) ([]remoteDevice, error) {
 		dev := remoteDevice{ID: d.Serial, Name: d.Name, UpdatedAt: time.Now(), Metrics: map[string]any{}}
 		if d.Reachable && d.Poll {
 			var detail openResp
-			if e := c.get(ctx, "/api/livedata/status?inv="+url.QueryEscape(d.Serial), &detail); e != nil {
-				return nil, e
-			}
-			if len(detail.Inverters) != 1 || detail.Inverters[0].Serial != d.Serial {
-				return nil, fmt.Errorf("inverter identity mismatch")
+			if e := c.get(ctx, "/api/livedata/status?inv="+url.QueryEscape(d.Serial), &detail); e != nil || len(detail.Inverters) != 1 || detail.Inverters[0].Serial != d.Serial {
+				// A missing/mismatched detail is not evidence of any measurement.
+				// Preserve this inventory identity as unavailable; keep other independently verified data.
+				out = append(out, dev)
+				continue
 			}
 			v := detail.Inverters[0]
 			if v.Reachable && v.Poll && v.Age != nil && *v.Age >= 0 && *v.Age <= 120 {
@@ -184,18 +184,26 @@ func (c *serviceClient) ahoy(ctx context.Context) ([]remoteDevice, error) {
 		seen[d.Serial] = true
 		slots[d.ID] = true
 		dev := remoteDevice{ID: d.Serial, Name: d.Name, UpdatedAt: time.Now(), Metrics: map[string]any{}}
+		// A duplicated slot in the index is ambiguous, even if one row appears fresh.
+		count := 0
 		for _, i := range index.Inverter {
-			if i.ID != d.ID || !i.Available || i.Last <= 0 || time.Since(time.Unix(i.Last, 0)) > 2*time.Minute || i.Last > time.Now().Add(5*time.Second).Unix() {
+			if i.ID == d.ID {
+				count++
+			}
+		}
+		if count != 1 {
+			out = append(out, dev)
+			continue
+		}
+		for _, i := range index.Inverter {
+			if i.ID != d.ID || (i.Serial != "" && i.Serial != d.Serial) || !i.Available || i.Last <= 0 || time.Since(time.Unix(i.Last, 0)) > 2*time.Minute || i.Last > time.Now().Add(5*time.Second).Unix() {
 				continue
 			}
 			var detail struct {
 				Channels [][]*float64 `json:"ch"`
 			}
-			if e := c.get(ctx, "/api/inverter/id/"+strconv.Itoa(d.ID), &detail); e != nil {
-				return nil, e
-			}
-			if len(detail.Channels) == 0 || len(detail.Channels[0]) != len(live.Names) {
-				return nil, fmt.Errorf("invalid Ahoy channel field count")
+			if e := c.get(ctx, "/api/inverter/id/"+strconv.Itoa(d.ID), &detail); e != nil || len(detail.Channels) == 0 || len(detail.Channels[0]) != len(live.Names) {
+				break
 			}
 			keys := map[string]string{"P_AC": "power_w", "U_AC": "voltage_v", "I_AC": "current_a", "YieldDay": "yield_day_wh", "YieldTotal": "yield_total_kwh", "Temp": "temperature_c"}
 			for j, f := range live.Names {
@@ -221,4 +229,30 @@ func (c *serviceClient) ahoy(ctx context.Context) ([]remoteDevice, error) {
 		}
 	}
 	return out, nil
+}
+
+// A per-pass cache is private to a production tick and only shared by owner-scoped bindings.
+type pollKey struct{ scope, base, source, kind, user, password string }
+type pollResult struct {
+	devices []remoteDevice
+	err     error
+}
+type pollSnapshots map[pollKey]pollResult
+
+func (p pollSnapshots) devices(ctx context.Context, cfg map[string]any) ([]remoteDevice, error) {
+	c, err := newServiceClient(cfg)
+	if err != nil {
+		return nil, err
+	}
+	scope := value(cfg, pollScopeField)
+	if scope == "" {
+		return c.devices(ctx)
+	}
+	k := pollKey{scope, c.base, c.source, c.kind, c.user, c.password}
+	if r, ok := p[k]; ok {
+		return r.devices, r.err
+	}
+	d, e := c.devices(ctx)
+	p[k] = pollResult{d, e}
+	return d, e
 }
