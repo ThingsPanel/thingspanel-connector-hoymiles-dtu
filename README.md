@@ -6,3 +6,6 @@ Installation: Connector Kit service-go SDK v1.1.0; set CONNECTOR_SERVICE_IDENTIF
 
 ### Release status
 Source and candidate materials only. Docker unavailable on current host; dual-architecture binaries do not prove registry images. GitHub Actions release required after independent source verification. No signed catalog or resource center receipt claimed.
+
+### Review candidate: bounded multi-inverter polling
+After an authoritative platform reconciliation, one fresh DTU snapshot per tenant/access-point plus exact firmware, source ID, endpoint and credentials is reused only in that pass. Direct callbacks/missing owner scope remain independent; changes to scope or credentials never reuse a saved snapshot. OpenDTU eight eligible inverters use 9 GETs instead of 72 when eight inverters are bound; Ahoy uses 12 instead of 96. A failed or mismatched detail is unavailable, not measured zero; independently valid neighboring responses remain available. Ahoy retains its complete before/after slot-to-serial inventory fence, rejects shifted inventory, and skips ambiguous index slots. Device numbers and MQTT registration stay unchanged. Review-only until a formal platform install and actual firmware test; no power controls.

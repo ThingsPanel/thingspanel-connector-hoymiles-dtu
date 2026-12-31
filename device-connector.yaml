@@ -4,9 +4,9 @@ metadata:
   name: hoymiles-dtu
   displayName: "hoymiles-dtu 只读设备接入"
   connectorKey: hoymiles-dtu
-  version: "1.0.0"
+  version: "1.0.1"
 spec:
-  image: ghcr.io/thingspanel/thingspanel-connector-hoymiles-dtu:v1.0.0
+  image: ghcr.io/thingspanel/thingspanel-connector-hoymiles-dtu:v1.0.1
   httpPort: 9001
   healthCheckPath: /health
   mqttTopicPrefix: "plugin/hoymiles-dtu/"
